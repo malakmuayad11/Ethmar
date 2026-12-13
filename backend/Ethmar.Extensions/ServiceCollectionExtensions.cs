@@ -22,6 +22,27 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddEthmarCors(this IServiceCollection services)
+    {
+        services.AddCors(options =>
+        {
+            options.AddPolicy("EthmarCorsPolicy", policy =>
+            {
+                policy
+                    .WithOrigins(
+                        "https://localhost:7290",
+                        "http://localhost:5252",
+                        "https://ethmar-gray.vercel.app/"
+                    )
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
+            });
+        });
+
+        return services;
+    }
+
     public static IServiceCollection AddSaayRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
