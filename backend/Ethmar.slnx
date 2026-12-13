@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Ethmar.API/Ethmar.API.csproj" />
+  <Project Path="Ethmar.Data/Ethmar.Data.csproj" Id="96d3f362-27e4-4896-881b-88f502ee8480" />
+  <Project Path="Ethmar.Extensions/Ethmar.Extensions.csproj" Id="59880459-8e7b-40d6-be85-6818fdde168f" />
+  <Project Path="Ethmar.Infrastructure/Ethmar.Infrastructure.csproj" Id="c245e123-b84c-449b-b513-1453c9aa549b" />
+  <Project Path="Ethmar.Repository/Ethmar.Repository.csproj" Id="344e7b06-89d4-480d-8820-0556619ebeab" />
+  <Project Path="Ethmar.Services/Ethmar.Services.csproj" Id="f4188f69-4d65-4fd7-839f-c9bffc1fe548" />
+</Solution>
