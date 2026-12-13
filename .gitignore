@@ -1,0 +1,96 @@
+# .NET
+
+# ==============================
+# Build outputs
+# ==============================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+
+# ==============================
+# Visual Studio
+# ==============================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# ==============================
+# Visual Studio Code
+# ==============================
+.vscode/
+
+# ==============================
+# .NET
+# ==============================
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.dotnetuser
+
+# ==============================
+# NuGet
+# ==============================
+*.nupkg
+*.snupkg
+.nuget/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Environment variables & secrets
+# ==============================
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+
+# ==============================
+# Entity Framework / Database
+# ==============================
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+
+# ==============================
+# Test results
+# ==============================
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# ==============================
+# Operating systems
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Publish outputs
+# ==============================
+publish/
+Published/
+
+
+# React
+frontend/node_modules/
+frontend/dist/
+
+# Visual Studio
+.vs/
+
+# Environment files
+.env
