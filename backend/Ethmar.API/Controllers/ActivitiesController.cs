@@ -11,11 +11,14 @@ namespace Ethmar.API.Controllers
     {
         private readonly IActivityService _activityService;
         private readonly IUserActivityLogService _userActivityLogService;
+        private readonly IOwnershipAuthorizationService _ownershipAuthorizationService;
 
-        public ActivitiesController(IActivityService activityService, IUserActivityLogService userActivityLogService)
+        public ActivitiesController(IActivityService activityService,
+            IUserActivityLogService userActivityLogService, IOwnershipAuthorizationService ownershipAuthorizationService)
         {
             _activityService = activityService;
             _userActivityLogService = userActivityLogService;
+            _ownershipAuthorizationService = ownershipAuthorizationService;
         }
 
         [HttpGet("by-categories")]
@@ -69,8 +72,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<bool?>> UpdateUserActivityStatusAsync(UpdateUserActivityStatusDto updateUserActivityStatusDto)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateUserActivityStatusDto.UserId))
+            {
+                return Forbid();
+            }
+
             bool? result = await _userActivityLogService.UpdateUserActivityStatusAsync(updateUserActivityStatusDto);
             if (result == null)
             {
@@ -90,8 +99,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<byte?>> GetUserPointsForDateAsync(int userId, DateOnly date)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))
+            {
+                return Forbid();
+            }
+
             byte? points = await _userActivityLogService.GetUserPointsForDateAsync(userId, date);
             if (points == null)
             {
@@ -107,9 +122,15 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<short?>> GetUserPointsForRangeAsync(int userId, DateOnly startDate, DateOnly endDate)
         {
-            if(endDate < startDate)
+            if(!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))
+            {
+                return Forbid();
+            }
+
+            if (endDate < startDate)
             {
                 return BadRequest("End date cannot be earlier than start date.");
             }

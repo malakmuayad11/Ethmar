@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Ethmar.Infrastructure.DTOs.UserDTOs;
 using Ethmar.Services.Interfaces;
-using Ethmar.Infrastructure.DTOs.UserDTOs;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Ethmar.API.Controllers
 {
@@ -11,10 +11,12 @@ namespace Ethmar.API.Controllers
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly IOwnershipAuthorizationService _ownershipAuthorizationService;
 
-        public UsersController(IUserService userService)
+        public UsersController(IUserService userService, IOwnershipAuthorizationService ownershipAuthorizationService)
         {
             _userService = userService;
+            _ownershipAuthorizationService = ownershipAuthorizationService;
         }
 
         [HttpGet("{userId}")]
@@ -22,8 +24,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<UserDto?>> GetUserByIdAsync(int userId)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))
+            {
+                return Forbid();
+            }
+
             UserDto userDto = await _userService.GetUserByIdAsync(userId);
 
             if(userDto == null)
@@ -39,8 +47,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> UpdateUserAsync(UpdateUserDto updateUserDto)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateUserDto.UserId))
+            {
+                return Forbid();
+            }
+
             bool? result = await _userService.UpdateUserAsync(updateUserDto);
 
             if(result == null)
@@ -59,8 +73,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> UpdateUserPasswordAsync(UpdatePasswordDto updatePasswordDto)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updatePasswordDto.UserId))
+            {
+                return Forbid();
+            }
+
             bool? result = await _userService.UpdatePasswordAsync(updatePasswordDto);
             if (result == null)
             {
@@ -79,8 +99,14 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> UpdateTelegramUsernameAsync(UpdateTelegramUsernameDto updateTelegramUsernameDto)
         {
+            if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateTelegramUsernameDto.UserId))
+            {
+                return Forbid();
+            }
+
             bool? result = await _userService.UpdateTelegramUsernameAsync(updateTelegramUsernameDto);
             if (result == null)
             {

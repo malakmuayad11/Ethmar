@@ -5,6 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEthmarAuth(builder.Configuration);
 
+builder.Services.AddEthmarPolicies();
+
 // Register services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

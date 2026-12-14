@@ -1,9 +1,11 @@
 ﻿using Ethmar.Data;
 using Ethmar.Repository.Classes;
 using Ethmar.Repository.Interfaces;
+using Ethmar.Services.Authorization;
 using Ethmar.Services.Classes;
 using Ethmar.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -90,6 +92,17 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddEthmarPolicies(this IServiceCollection services)
+    {
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy("UserOwner", policy =>
+                policy.Requirements.Add(new UserOwnerRequirement()));
+        });
+        services.AddScoped<IAuthorizationHandler, UserOwnerHandler>();
+        return services;
+    }
+
     public static IServiceCollection AddSaayRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
@@ -107,6 +120,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserActivityLogService, UserActivityLogService>();
         services.AddScoped<IUserTokenService, UserTokenService>();
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IOwnershipAuthorizationService, OwnershipAuthorizationService>();
         return services;
     }
 }
