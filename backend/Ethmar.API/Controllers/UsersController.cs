@@ -2,6 +2,7 @@
 using Ethmar.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Ethmar.API.Controllers
 {
@@ -19,12 +20,14 @@ namespace Ethmar.API.Controllers
             _ownershipAuthorizationService = ownershipAuthorizationService;
         }
 
+        [EnableRateLimiting("LightOpsLimiter")]
         [HttpGet("{userId}")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<ActionResult<UserDto?>> GetUserByIdAsync(int userId)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))
@@ -42,12 +45,14 @@ namespace Ethmar.API.Controllers
             return Ok(userDto);
         }
 
+        [EnableRateLimiting("CriticalOpsLimiter")]
         [HttpPut]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> UpdateUserAsync(UpdateUserDto updateUserDto)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateUserDto.UserId))
@@ -68,12 +73,14 @@ namespace Ethmar.API.Controllers
             return Ok(true);
         }
 
+        [EnableRateLimiting("AuthLimiter")]
         [HttpPut("update-password")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> UpdateUserPasswordAsync(UpdatePasswordDto updatePasswordDto)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updatePasswordDto.UserId))
@@ -93,13 +100,14 @@ namespace Ethmar.API.Controllers
             return Ok(true);
         }
 
-
+        [EnableRateLimiting("AuthLimiter")]
         [HttpPut("update-telegram-username")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> UpdateTelegramUsernameAsync(UpdateTelegramUsernameDto updateTelegramUsernameDto)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateTelegramUsernameDto.UserId))

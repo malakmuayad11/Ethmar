@@ -2,6 +2,7 @@
 using Ethmar.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Ethmar.API.Controllers
 {
@@ -21,10 +22,12 @@ namespace Ethmar.API.Controllers
             _ownershipAuthorizationService = ownershipAuthorizationService;
         }
 
+        [EnableRateLimiting("LightOpsLimiter")]
         [HttpGet("by-categories")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<ActionResult<List<ActivityByCategoryDto>>> GetActivitiesByCategoriesAsync()
         {
             List<ActivityByCategoryDto> activitiesByCategories = await _activityService.GetActivitiesByCategoriesAsync();
@@ -66,6 +69,7 @@ namespace Ethmar.API.Controllers
         //}
 
         [Authorize]
+        [EnableRateLimiting("CriticalOpsLimiter")]
         [HttpPut("update-user-activity-status")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -73,6 +77,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<ActionResult<bool?>> UpdateUserActivityStatusAsync(UpdateUserActivityStatusDto updateUserActivityStatusDto)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, updateUserActivityStatusDto.UserId))
@@ -93,6 +98,7 @@ namespace Ethmar.API.Controllers
         }
 
         [Authorize]
+        [EnableRateLimiting("LightOpsLimiter")]
         [HttpGet("user-points/{userId}/{date}")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -100,6 +106,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<ActionResult<byte?>> GetUserPointsForDateAsync(int userId, DateOnly date)
         {
             if (!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))
@@ -116,6 +123,7 @@ namespace Ethmar.API.Controllers
         }
 
         [Authorize]
+        [EnableRateLimiting("LightOpsLimiter")]
         [HttpGet("user-points-range/{userId}/{startDate}/{endDate}")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -123,6 +131,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         public async Task<ActionResult<short?>> GetUserPointsForRangeAsync(int userId, DateOnly startDate, DateOnly endDate)
         {
             if(!await _ownershipAuthorizationService.IsOwnerAsync(User, userId))

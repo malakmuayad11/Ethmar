@@ -7,6 +7,8 @@ builder.Services.AddEthmarAuth(builder.Configuration);
 
 builder.Services.AddEthmarPolicies();
 
+builder.Services.AddEthmarRateLimiting();
+
 // Register services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -57,6 +59,19 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors("EthmarCorsPolicy");
+
+app.UseRateLimiter();
+
+// Safe Message for rate limiter
+app.Use(async (context, next) =>
+{
+    await next();
+
+    if (context.Response.StatusCode == StatusCodes.Status429TooManyRequests)
+    {
+        await context.Response.WriteAsync("Too many attempts. Please try again later.");
+    }
+});
 
 app.UseAuthorization();
 

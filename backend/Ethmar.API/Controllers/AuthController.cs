@@ -3,6 +3,7 @@ using System.IdentityModel.Tokens.Jwt;
 using Ethmar.Infrastructure.DTOs.UserDTOs;
 using Ethmar.Services.Interfaces;
 using Ethmar.Infrastructure.DTOs.AuthDTOs;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Ethmar.API.Controllers
 {
@@ -26,6 +27,7 @@ namespace Ethmar.API.Controllers
             _userTokenService = userTokenService;
         }
 
+        [EnableRateLimiting("AuthLimiter")]
         [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -86,6 +88,7 @@ namespace Ethmar.API.Controllers
         }
 
 
+        [EnableRateLimiting("AuthLimiter")]
         [HttpPost("refresh")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -157,6 +160,7 @@ namespace Ethmar.API.Controllers
             });
         }
 
+        [EnableRateLimiting("AuthLimiter")]
         [HttpPost("logout")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]

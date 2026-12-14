@@ -6,12 +6,15 @@ using Ethmar.Services.Classes;
 using Ethmar.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.RateLimiting;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 
 namespace Ethmar.Extensions;
 public static class ServiceCollectionExtensions
@@ -100,6 +103,33 @@ public static class ServiceCollectionExtensions
                 policy.Requirements.Add(new UserOwnerRequirement()));
         });
         services.AddScoped<IAuthorizationHandler, UserOwnerHandler>();
+        return services;
+    }
+
+    public static IServiceCollection AddEthmarRateLimiting(this IServiceCollection services)
+    {
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            options.AddPolicy("AuthLimiter", ctx =>
+            {
+                var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+            });
+
+            options.AddPolicy("CriticalOpsLimiter", ctx =>
+            {
+                string? uid = ctx.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "unknown";
+                return RateLimitPartition.GetFixedWindowLimiter(uid, _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+            });
+
+            options.AddPolicy("LightOpsLimiter", ctx =>
+            {
+                string? uid = ctx.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "unknown";
+                return RateLimitPartition.GetFixedWindowLimiter(uid, _ => new FixedWindowRateLimiterOptions { PermitLimit = 70, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+            });
+        });
         return services;
     }
 
