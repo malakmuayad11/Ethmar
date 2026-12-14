@@ -1,4 +1,5 @@
-﻿using Ethmar.Repository.Interfaces;
+﻿using Ethmar.Infrastructure.DTOs.AuthDTOs;
+using Ethmar.Repository.Interfaces;
 using Ethmar.Services.Interfaces;
 
 namespace Ethmar.Services.Classes
@@ -25,5 +26,24 @@ namespace Ethmar.Services.Classes
 
             return await _userTokenRepository.LoginAsync(userId, _hashService.HashToken(refreshToken), refreshTokenExpiresAt);
         }
+
+        public async Task<TokenDto> GetTokenDataForUserAsync(int userId)
+        {
+            (DateTime? expiresAt, DateTime? revokedAt, string hash) result =
+                await _userTokenRepository.GetTokenDataForUserAsync(userId);
+
+            if (result is (null, null, null))
+                return null;
+
+            return new TokenDto
+            {
+                ExpiresAt = result.expiresAt,
+                RevokedAt = result.revokedAt,
+                Hash = result.hash
+            };
+        }
+
+        public async Task<bool?> RefreshAsync(int userId, string refreshToken, DateTime refreshTokenExpiresAt) =>
+            await _userTokenRepository.RefreshAsync(userId, _hashService.HashToken(refreshToken), refreshTokenExpiresAt);
     }
 }

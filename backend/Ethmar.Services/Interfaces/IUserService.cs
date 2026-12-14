@@ -10,5 +10,6 @@ namespace Ethmar.Services.Interfaces
         public Task<UserDto?> GetUserByIdAsync(int userId);
         public Task<bool?> UpdateTelegramUsernameAsync(UpdateTelegramUsernameDto updateTelegramUsernameDto);
         public Task<LoginUserDto?> FindUserByTelegramUsernameAsync(string telegramUsername);
+        public Task<LoginUserDto?> FindUserByIdAsync(int userId );
     }
 }

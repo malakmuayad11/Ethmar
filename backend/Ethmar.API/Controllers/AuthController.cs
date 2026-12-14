@@ -2,6 +2,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using Ethmar.Infrastructure.DTOs.UserDTOs;
 using Ethmar.Services.Interfaces;
+using Ethmar.Infrastructure.DTOs.AuthDTOs;
 
 namespace Ethmar.API.Controllers
 {
@@ -81,6 +82,78 @@ namespace Ethmar.API.Controllers
                 UserId = loginUserDto.UserId,
                 AccessToken = accessToken,
                 RefreshToken = refreshToken
+            });
+        }
+
+
+        [HttpPost("refresh")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+        public async Task<IActionResult> Refresh([FromBody] RefreshRequestDto request)
+        {
+            LoginUserDto loginUserDto = await _userService.FindUserByIdAsync(request.UserID);
+
+            if (loginUserDto == null)
+                return Unauthorized("Invalid refresh request");
+
+            TokenDto tokenData
+                = await _userTokenService.GetTokenDataForUserAsync(request.UserID);
+
+            if (tokenData is null)
+            {
+                //_logger.LogWarning(
+                //    "Failed refresh attempt for unknown user {UserId}.",
+                //    request.UserID);
+                return Unauthorized("Invalid refresh request");
+            }
+
+            if (tokenData.RevokedAt is not null)
+            {
+                //_logger.LogWarning(
+                //    "Attempt to use revoked refresh token by user {UserId}.",
+                //    request.UserID);
+                return Unauthorized("Refresh token is revoked");
+            }
+
+            if (tokenData.ExpiresAt is null || tokenData.ExpiresAt <= DateTime.UtcNow)
+            {
+                //_logger.LogWarning(
+                //    "Attempt to use expired refresh token by user {UserId}.",
+                //    request.UserID);
+                return Unauthorized("Refresh token expired");
+            }
+
+            bool refreshValid = _hashService.VerifyPassword(request.RefreshToken, tokenData.Hash);
+
+            if (!refreshValid)
+            {
+                //_logger.LogWarning(
+                //    "Invalid refresh token attempt by user {UserId}.",
+                //    request.UserID);
+                return Unauthorized("Invalid refresh token");
+            }
+
+            JwtSecurityToken token = _tokenService.GenerateJwtToken(loginUserDto, _configuration);
+            string newAccessToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+            // Rotation: replace refresh token
+            string newRefreshToken = _tokenService.GenerateRefreshToken();
+
+            bool? refreshResult = await _userTokenService.RefreshAsync(loginUserDto.UserId, newRefreshToken, DateTime.UtcNow.AddDays(7));
+
+            if (refreshResult is null)
+                return Unauthorized("Invalid refresh request");
+
+            if (refreshResult == false)
+                return StatusCode(500, "An error occurred during refresh");
+
+            return Ok(new TokenResponseDto
+            {
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken
             });
         }
     }

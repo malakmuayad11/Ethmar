@@ -1,6 +1,7 @@
 ﻿using Ethmar.Data;
 using Ethmar.Data.Models;
 using Ethmar.Repository.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ethmar.Repository.Classes
 {
@@ -22,6 +23,39 @@ namespace Ethmar.Repository.Classes
             };
 
             await _context.Tokens.AddAsync(token);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<(DateTime? expiresAt, DateTime? revokedAt, string hash)> GetTokenDataForUserAsync(int userId)
+        {
+            if (!await _context.Users.AnyAsync(u => u.UserId == userId))
+                return (null, null, null);
+
+            var tokenData = await _context.Tokens
+                .Where(u => u.UserId == userId)
+                .Select(ut => new { ut.ExpiresAt, ut.RevokedAt, ut.RefreshTokenHash })
+                .OrderByDescending(ut => ut.ExpiresAt)
+                .FirstOrDefaultAsync();
+
+            if (tokenData is null)
+                return (null, null, null);
+
+            return (tokenData.ExpiresAt, tokenData.RevokedAt, tokenData.RefreshTokenHash);
+        }
+
+        public async Task<bool?> RefreshAsync(int userId, string refreshTokenHash, DateTime refreshTokenExpiresAt)
+        {
+            Token usersTokens = await _context.Tokens
+                .OrderByDescending(ut => ut.ExpiresAt)
+                .FirstOrDefaultAsync(ut => ut.UserId == userId);
+
+            if (usersTokens is null)
+                return null;
+
+            usersTokens.ExpiresAt = refreshTokenExpiresAt;
+            usersTokens.RefreshTokenHash = refreshTokenHash;
+            usersTokens.RevokedAt = null;
 
             return await _context.SaveChangesAsync() > 0;
         }

@@ -84,5 +84,19 @@ namespace Ethmar.Services.Classes
                 PasswordHash = user.PasswordHash
             };
         }
+
+        public async Task<LoginUserDto?> FindUserByIdAsync(int userId)
+        {
+            User user = await _userRepository.GetUserByIdAsync(userId);
+
+            if (user == null) return null; // User not found
+
+            return new LoginUserDto
+            {
+                UserId = user.UserId,
+                TelegramUsername = user.TelegramUsername,
+                PasswordHash = user.PasswordHash
+            };
+        }
     }
 }
