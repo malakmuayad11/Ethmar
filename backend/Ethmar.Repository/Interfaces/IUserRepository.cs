@@ -11,5 +11,6 @@ namespace Ethmar.Repository.Interfaces
         public Task<bool> DoesUserExistAsync(string telegramUsername);
         public Task<bool> DoesUserExistAsync(int userId);
         public Task<bool?>UpdateTelegramUsernameAsync(int userId, string newTelegramUsername);
+        public Task<User?>GetUserByTelegramUsernameAsync(string telegramUsername);
     }
 }

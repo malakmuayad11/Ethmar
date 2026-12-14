@@ -1,5 +1,6 @@
 ﻿using Ethmar.Infrastructure.DTOs.ActivityDTOs;
 using Ethmar.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ethmar.API.Controllers
@@ -61,11 +62,13 @@ namespace Ethmar.API.Controllers
         //    return Ok(result);
         //}
 
+        [Authorize]
         [HttpPut("update-user-activity-status")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<bool?>> UpdateUserActivityStatusAsync(UpdateUserActivityStatusDto updateUserActivityStatusDto)
         {
             bool? result = await _userActivityLogService.UpdateUserActivityStatusAsync(updateUserActivityStatusDto);
@@ -80,11 +83,13 @@ namespace Ethmar.API.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpGet("user-points/{userId}/{date}")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<byte?>> GetUserPointsForDateAsync(int userId, DateOnly date)
         {
             byte? points = await _userActivityLogService.GetUserPointsForDateAsync(userId, date);
@@ -95,11 +100,13 @@ namespace Ethmar.API.Controllers
             return Ok(points);
         }
 
+        [Authorize]
         [HttpGet("user-points-range/{userId}/{startDate}/{endDate}")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<short?>> GetUserPointsForRangeAsync(int userId, DateOnly startDate, DateOnly endDate)
         {
             if(endDate < startDate)

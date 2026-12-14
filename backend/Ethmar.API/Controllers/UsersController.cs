@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Ethmar.Services.Interfaces;
 using Ethmar.Infrastructure.DTOs.UserDTOs;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Ethmar.API.Controllers
 {
+    [Authorize]
     [Route("api/ethmar/users")]
     [ApiController]
     public class UsersController : ControllerBase
@@ -19,6 +21,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<UserDto?>> GetUserByIdAsync(int userId)
         {
             UserDto userDto = await _userService.GetUserByIdAsync(userId);
@@ -35,6 +38,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateUserAsync(UpdateUserDto updateUserDto)
         {
             bool? result = await _userService.UpdateUserAsync(updateUserDto);
@@ -54,6 +58,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateUserPasswordAsync(UpdatePasswordDto updatePasswordDto)
         {
             bool? result = await _userService.UpdatePasswordAsync(updatePasswordDto);
@@ -73,6 +78,7 @@ namespace Ethmar.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateTelegramUsernameAsync(UpdateTelegramUsernameDto updateTelegramUsernameDto)
         {
             bool? result = await _userService.UpdateTelegramUsernameAsync(updateTelegramUsernameDto);

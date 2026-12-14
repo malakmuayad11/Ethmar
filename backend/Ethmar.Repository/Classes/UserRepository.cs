@@ -68,5 +68,7 @@ namespace Ethmar.Repository.Classes
             return await _context.SaveChangesAsync() > 0;
         }
 
+        public async Task<User?> GetUserByTelegramUsernameAsync(string telegramUsername) =>
+            await _context.Users.SingleOrDefaultAsync(u => u.TelegramUsername == telegramUsername);
     }
 }

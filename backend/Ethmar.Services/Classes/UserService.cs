@@ -70,5 +70,19 @@ namespace Ethmar.Services.Classes
 
         public async Task<bool?> UpdateTelegramUsernameAsync(UpdateTelegramUsernameDto updateTelegramUsernameDto) =>
             await _userRepository.UpdateTelegramUsernameAsync(updateTelegramUsernameDto.UserId, updateTelegramUsernameDto.TelegramUsername);
+
+        public async Task<LoginUserDto?> FindUserByTelegramUsernameAsync(string telegramUsername)
+        {
+            User user = await _userRepository.GetUserByTelegramUsernameAsync(telegramUsername);
+
+            if(user == null) return null; // User not found
+
+            return new LoginUserDto
+            {
+                UserId = user.UserId,
+                TelegramUsername = user.TelegramUsername,
+                PasswordHash = user.PasswordHash
+            };
+        }
     }
 }
