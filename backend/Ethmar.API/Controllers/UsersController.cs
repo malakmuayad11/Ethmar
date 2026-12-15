@@ -20,6 +20,25 @@ namespace Ethmar.API.Controllers
             _ownershipAuthorizationService = ownershipAuthorizationService;
         }
 
+        [AllowAnonymous]
+        [EnableRateLimiting("CriticalOpsLimiter")]
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<ActionResult<int?>>AddUserAsync(AddUserDto addUserDto)
+        {
+            int? result = await _userService.AddUserAsync(addUserDto);
+
+            if(result == null)
+            {
+                return BadRequest("User with this username already exists.");
+            }
+
+            return Ok(result);
+        }
+
         [EnableRateLimiting("LightOpsLimiter")]
         [HttpGet("{userId}")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
