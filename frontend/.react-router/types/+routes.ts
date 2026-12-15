@@ -17,12 +17,15 @@ type Pages = {
   "/signup": {
     params: {};
   };
+  "/dashboard": {
+    params: {};
+  };
 };
 
 type RouteFiles = {
   "root.tsx": | {
     id: "root";
-    page: "/" | "/signup";
+    page: "/" | "/signup" | "/dashboard";
   };
   "routes/signin.tsx": | {
     id: "routes/signin";
@@ -32,10 +35,15 @@ type RouteFiles = {
     id: "routes/signup";
     page: | "/signup";
   };
+  "routes/dashboard.tsx": | {
+    id: "routes/dashboard";
+    page: | "/dashboard";
+  };
 };
 
 type RouteModules = {
   "root": typeof import("./app/root.tsx");
   "routes/signin": typeof import("./app/routes/signin.tsx");
   "routes/signup": typeof import("./app/routes/signup.tsx");
+  "routes/dashboard": typeof import("./app/routes/dashboard.tsx");
 };
