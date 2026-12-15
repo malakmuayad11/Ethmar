@@ -1,15 +1,42 @@
 @import "tailwindcss";
 
+@import "tailwindcss";
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
+  /* Brand - extracted from the logo */
+  --color-brand-50: #f9edf2;
+  --color-brand-100: #f2d9e4;
+  --color-brand-200: #e5b4ca;
+  --color-brand-300: #d48aaa;
+  --color-brand-400: #bd5686;
+  --color-brand-500: #841e50;
+  --color-brand-600: #711942;
+  --color-brand-700: #5e1537;
+  --color-brand-800: #4b112c;
+  --color-brand-900: #380d21;
+  --color-brand-950: #240815;
 
-html,
-body {
-  @apply bg-white dark:bg-gray-950;
+  /* Error */
+  --color-error-300: #fca5a5;
+  --color-error-400: #f87171;
+  --color-error-500: #ef4444;
+  --color-error-600: #dc2626;
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
+  /* Success */
+  --color-success-300: #86efac;
+  --color-success-400: #4ade80;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a;
+
+  /* Warning */
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+
+  /* Info */
+  --color-info-300: #7dd3fc;
+  --color-info-400: #38bdf8;
+  --color-info-500: #0ea5e9;
+  --color-info-600: #0284c7;
 }
