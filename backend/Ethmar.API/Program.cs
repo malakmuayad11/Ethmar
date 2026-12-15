@@ -7,6 +7,8 @@ builder.Services.AddEthmarAuth(builder.Configuration);
 
 builder.Services.AddEthmarPolicies();
 
+builder.Services.AddEthmarCors();
+
 builder.Services.AddEthmarRateLimiting();
 
 // Register services

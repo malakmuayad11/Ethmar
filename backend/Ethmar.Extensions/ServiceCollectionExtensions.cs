@@ -41,8 +41,8 @@ public static class ServiceCollectionExtensions
                     .WithOrigins(
                         "https://localhost:7290",
                         "http://localhost:5252",
-                        "https://ethmar-gray.vercel.app/",
-                        "http://localhost:5173/"
+                        "https://ethmar-gray.vercel.app",
+                        "http://localhost:5173"
                     )
                     .AllowAnyHeader()
                     .AllowAnyMethod()
